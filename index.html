@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corinthians 2000 - Super Season</title>
+    <style>
+        :root { --gold: #c5a16f; --white: #ffffff; --black: #000; --gray: #1a1a1a; }
+        body { background: var(--black); color: var(--white); font-family: 'Segoe UI', sans-serif; margin: 0; overflow: hidden; }
+        
+        header { background: #000; border-bottom: 2px solid var(--gold); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+        nav { display: flex; background: #111; padding: 5px; gap: 3px; overflow-x: auto; }
+        nav button { background: transparent; border: 1px solid #444; color: #aaa; padding: 8px; cursor: pointer; font-size: 9px; font-weight: bold; text-transform: uppercase; white-space: nowrap; }
+        nav button.active { border-color: var(--gold); color: white; background: #222; }
+
+        .container { height: calc(100vh - 110px); overflow-y: auto; padding: 15px; box-sizing: border-box; }
+
+        /* Estilo Central e Calendário */
+        .cal-box { background: var(--gray); border: 1px solid var(--gold); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 15px; }
+        .main-btn { background: var(--white); color: #000; border: none; padding: 15px; font-weight: bold; cursor: pointer; width: 100%; border-radius: 5px; font-size: 16px; text-transform: uppercase; }
+
+        /* Aba Competições */
+        .comp-item { background: #111; border: 1px solid #333; margin-bottom: 10px; border-radius: 5px; overflow: hidden; }
+        .comp-header { background: #222; padding: 10px; border-bottom: 1px solid var(--gold); font-weight: bold; display: flex; justify-content: space-between; font-size: 13px; }
+        .comp-body { padding: 10px; font-size: 11px; color: #ccc; }
+        .comp-status { font-size: 10px; padding: 2px 6px; border-radius: 3px; background: var(--gold); color: black; }
+
+        /* Cards Elenco */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; }
+        .card { background: linear-gradient(145deg, #222, #000); border: 1px solid var(--gold); border-radius: 8px; padding: 10px; text-align: center; position: relative; }
+        .card-ovr { position: absolute; top: 5px; left: 8px; font-size: 18px; font-weight: 800; color: var(--gold); }
+        .card-name { margin-top: 25px; font-size: 11px; font-weight: bold; }
+
+        /* Match Screen */
+        #match-screen { display: none; position: fixed; inset: 0; background: #051a05; z-index: 9000; flex-direction: column; text-align: center; }
+        .scoreboard { font-size: 40px; padding: 40px; background: #000; border-bottom: 3px solid var(--gold); font-weight: 900; }
+        #m-log { flex: 1; overflow-y: auto; padding: 20px; font-family: monospace; color: #0f0; text-align: left; background: rgba(0,0,0,0.5); }
+
+        /* Overlay Troféu */
+        #trophy-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .trophy-icon { font-size: 100px; animation: shine 2s infinite; }
+        @keyframes shine { 0%, 100% { filter: drop-shadow(0 0 10px var(--gold)); transform: scale(1); } 50% { filter: drop-shadow(0 0 40px var(--gold)); transform: scale(1.1); } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div><b id="display-date">01/01/2000</b></div>
+    <div style="color: #0f0;">R$ <span id="money">5.000.000</span></div>
+</header>
+
+<nav>
+    <button onclick="show('central')" id="btn-central" class="active">Central</button>
+    <button onclick="show('comps')" id="btn-comps">Competições</button>
+    <button onclick="show('elenco')" id="btn-elenco">Elenco do Timão</button>
+    <button onclick="show('mercado')" id="btn-mercado">Mercado</button>
+    <button onclick="show('jornal')" id="btn-jornal">Jornal</button>
+</nav>
+
+<div class="container">
+    <div id="view-central">
+        <div class="cal-box">
+            <h1 id="cal-date">01 de Janeiro</h1>
+            <p id="cal-event" style="color: var(--gold); font-weight: bold;">Preparação para o Mundial</p>
+            <button class="main-btn" id="adv-btn" onclick="advanceDay()">AVANÇAR DIA</button>
+        </div>
+        <div id="monthly-info" style="font-size: 10px; color: #777; text-align: center;">Salário Mensal: R$ 1.500.000</div>
+    </div>
+
+    <div id="view-comps" style="display:none">
+        <div id="comps-list">
+            </div>
+    </div>
+
+    <div id="view-elenco" style="display:none">
+        <div class="grid" id="squad-grid"></div>
+    </div>
+
+    <div id="view-mercado" style="display:none">
+        <div class="grid" id="market-grid"></div>
+    </div>
+
+    <div id="view-jornal" style="display:none">
+        <div style="background: #eee; color: #111; padding: 20px; border-radius: 5px; font-family: serif;">
+            <h2 style="text-align: center; border-bottom: 2px solid #000;">DIÁRIO ESPORTIVO</h2>
+            <div id="news-list">
+                <p>• Timão inicia o ano 2000 como o time a ser batido.</p>
+                <p>• Rikelme e Romário são os nomes mais falados no mercado.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="match-screen">
+    <div class="scoreboard">COR <span id="m-score">0 - 0</span> <span id="m-adv">REA</span></div>
+    <div id="m-timer" style="font-size: 18px; margin: 10px;">00:00</div>
+    <div id="m-log"></div>
+</div>
+
+<div id="trophy-overlay">
+    <div class="trophy-icon">🏆</div>
+    <h1 id="trophy-name">CAMPEÃO!</h1>
+    <p style="color: var(--gold)">Prêmio de R$ 2.000.000 depositado!</p>
+    <button class="main-btn" style="width: auto; padding: 10px 40px;" onclick="closeTrophy()">CONTINUAR CARREIRA</button>
+</div>
+
+<script>
+    let money = 5000000;
+    let curDate = new Date(2000, 0, 1);
+    
+    // Todas as Competições Solicitadas
+    const competitions = [
+        { name: "Mundial de Clubes 2000", status: "Final", teams: "Real Madrid, Vasco, Al-Nassr", matchDay: 14, matchMonth: 0 },
+        { name: "Paulistão", status: "Grupos", teams: "Palmeiras, Santos, SPFC", matchDay: 28, matchMonth: 0 },
+        { name: "Libertadores", status: "Oitavas", teams: "Boca Juniors, River Plate", matchDay: 10, matchMonth: 1 },
+        { name: "Recopa Sul-Americana", status: "Final Única", teams: "Boca Juniors", matchDay: 20, matchMonth: 1 },
+        { name: "Copa do Brasil", status: "2ª Fase", teams: "Cruzeiro, Grêmio", matchDay: 5, matchMonth: 2 },
+        { name: "Sul-Americana", status: "Fase de Grupos", teams: "Colo-Colo, Peñarol", matchDay: 15, matchMonth: 2 },
+        { name: "Brasileirão", status: "Série A", teams: "Vasco, Flamengo, Atlético-MG", matchDay: 1, matchMonth: 4 }
+    ];
+
+    let squad = [
+        { name: "Dida", ovr: 90 }, { name: "Vampeta", ovr: 88 },
+        { name: "Marcelinho", ovr: 92 }, { name: "Edílson", ovr: 91 },
+        { name: "Luizão", ovr: 92 }
+    ];
+
+    let market = [
+        { name: "Romário", ovr: 94, val: 4500000, type: "Real" },
+        { name: "Riquelme", ovr: 91, val: 3800000, type: "Real" },
+        { name: "Juninho Jr", ovr: 83, val: 900000, type: "Fictício" },
+        { name: "Beto Goal", ovr: 80, val: 500000, type: "Fictício" }
+    ];
+
+    function advanceDay() {
+        let prevMonth = curDate.getMonth();
+        curDate.setDate(curDate.getDate() + 1);
+        
+        // Mecânica de Salário Mensal R$ 1.500.000
+        if(curDate.getMonth() !== prevMonth) {
+            money += 1500000;
+            alert("R$ 1.500.000,00 adicionados ao orçamento mensal!");
+        }
+
+        updateUI();
+    }
+
+    function updateUI() {
+        const months = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        document.getElementById('display-date').innerText = curDate.toLocaleDateString('pt-BR');
+        document.getElementById('cal-date').innerText = `${curDate.getDate()} de ${months[curDate.getMonth()]}`;
+        document.getElementById('money').innerText = money.toLocaleString('pt-BR');
+
+        // Verificar se há jogo hoje
+        let match = competitions.find(c => c.matchDay === curDate.getDate() && c.matchMonth === curDate.getMonth());
+        const btn = document.getElementById('adv-btn');
+
+        if(match) {
+            document.getElementById('cal-event').innerText = `GRANDE JOGO: ${match.name}`;
+            btn.innerText = "JOGAR PARTIDA";
+            btn.style.background = "#d32f2f";
+            btn.style.color = "white";
+            btn.onclick = () => startMatch(match);
+        } else {
+            document.getElementById('cal-event').innerText = "Nenhum jogo hoje. Siga com o treino.";
+            btn.innerText = "AVANÇAR DIA";
+            btn.style.background = "white";
+            btn.style.color = "black";
+            btn.onclick = advanceDay;
+        }
+
+        renderGrids();
+        renderComps();
+    }
+
+    function startMatch(match) {
+        const screen = document.getElementById('match-screen');
+        screen.style.display = 'flex';
+        document.getElementById('m-adv').innerText = match.teams.split(',')[0].substring(0,3).toUpperCase();
+        
+        let min = 0, gCor = 0, gAdv = 0;
+        const log = document.getElementById('m-log');
+        log.innerHTML = `Início de partida pela ${match.name}!`;
+
+        const loop = setInterval(() => {
+            min++;
+            document.getElementById('m-timer').innerText = (min < 10 ? '0'+min : min) + ":00";
+            
+            // Dificuldade Média (Chance de gol equilibrada)
+            if(Math.random() > 0.985) { gCor++; log.innerHTML = `[${min}'] GOL DO TIMÃO!<br>` + log.innerHTML; }
+            if(Math.random() < 0.012) { gAdv++; log.innerHTML = `[${min}'] Gol do adversário...<br>` + log.innerHTML; }
+            
+            document.getElementById('m-score').innerText = `${gCor} - ${gAdv}`;
+
+            if(min >= 90) {
+                clearInterval(loop);
+                setTimeout(() => {
+                    screen.style.display = 'none';
+                    if(gCor > gAdv) {
+                        showTrophy(match.name);
+                    } else {
+                        alert(`Fim de jogo. Empate ou derrota (${gCor}x${gAdv}).`);
+                        advanceDay();
+                    }
+                }, 2000);
+            }
+        }, 30);
+    }
+
+    function showTrophy(name) {
+        document.getElementById('trophy-name').innerText = "CAMPEÃO: " + name;
+        document.getElementById('trophy-overlay').style.display = 'flex';
+        money += 2000000;
+    }
+
+    function closeTrophy() {
+        document.getElementById('trophy-overlay').style.display = 'none';
+        advanceDay(); // Libera o calendário após o título
+    }
+
+    function renderComps() {
+        const container = document.getElementById('comps-list');
+        container.innerHTML = competitions.map(c => `
+            <div class="comp-item">
+                <div class="comp-header"><span>${c.name}</span> <span class="comp-status">${c.status}</span></div>
+                <div class="comp-body">Times: ${c.teams}<br>Próximo Jogo: ${c.matchDay}/${c.matchMonth + 1}</div>
+            </div>
+        `).join('');
+    }
+
+    function renderGrids() {
+        document.getElementById('squad-grid').innerHTML = squad.map(p => `
+            <div class="card"><div class="card-ovr">${p.ovr}</div><div class="card-name">${p.name}</div></div>
+        `).join('');
+
+        document.getElementById('market-grid').innerHTML = market.map((p, i) => `
+            <div class="card"><div class="card-ovr">${p.ovr}</div><div class="card-name">${p.name}</div>
+            <button onclick="buy(${i})" style="font-size:9px; width:100%; margin-top:5px; cursor:pointer">R$ ${p.val/1000000}M</button></div>
+        `).join('');
+    }
+
+    function buy(i) {
+        if(money >= market[i].val) {
+            money -= market[i].val;
+            squad.push(market[i]);
+            market.splice(i, 1);
+            updateUI();
+        } else { alert("Saldo insuficiente!"); }
+    }
+
+    function show(id) {
+        ["central", "comps", "elenco", "mercado", "jornal"].forEach(v => document.getElementById('view-'+v).style.display = 'none');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById('view-'+id).style.display = 'block';
+        document.getElementById('btn-'+id).classList.add('active');
+    }
+
+    updateUI();
+</script>
+</body>
+</html>
